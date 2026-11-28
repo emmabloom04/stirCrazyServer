@@ -1,41 +1,40 @@
 import { MongoClient, ServerApiVersion } from 'mongodb';
-const uri = process.env.MONGO_URI || "";
-// console.log(uri);
-// Create a MongoClient with a MongoClientOptions object to set the Stable API version
-const client = new MongoClient(uri, {
-  serverApi: {
-    version: ServerApiVersion.v1,
-    strict: true,
-    deprecationErrors: true,
-  }
-});
+import { config } from '../config/env.mts';
 
+// Create a MongoClient with a MongoClientOptions object to set the Stable API version
 let _db: MongoClient | null = null;
 
-const initDb = async (callback:Function) => {
-    // Check if the db is already initialized
+const initDb = async (): Promise<void> => {
   if (_db) {
     console.log('Db is already initialized!');
-    return callback(null, _db);
+    return;
   }
-  // if the db is not initialized, connect to MongoDB
-  try {
-    // Connect to the MongoDB cluster
-    await client.connect();
-    // set a reference to the db that will persist until the app shuts down because we are creating a closure!
-    _db = client;
-    console.log("Connected to MongoDB!");
-    callback(null, _db);
-  } catch (err) {
-    callback(err);
+
+  if (!config.mongoUri) {
+    throw new Error('MONGO_URI must be set before connecting to MongoDB.');
   }
+  if (!config.mongoDatabase) {
+    throw new Error('MONGO_DATABASE must be set before connecting to MongoDB.');
+  }
+
+  const client = new MongoClient(config.mongoUri, {
+    serverApi: {
+      version: ServerApiVersion.v1,
+      strict: true,
+      deprecationErrors: true,
+    },
+  });
+
+  await client.connect();
+  _db = client;
+  console.log('Connected to MongoDB!');
 };
 
 const getDb = () => {
-  if (!_db) {
+  if (!_db || !config.mongoDatabase) {
     throw Error('Db not initialized');
   }
-  return _db.db(process.env.MONGO_DATABASE);
+  return _db.db(config.mongoDatabase);
 };
 
 const closeDb = async () => {

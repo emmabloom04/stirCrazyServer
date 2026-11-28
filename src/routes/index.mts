@@ -1,11 +1,8 @@
 import { Router } from "express";
+import { getApiRoot } from '../controllers/status.controller.mts';
 
 const router:Router = Router();
 
-// The home page route
-router.get("/", (req, res) => {
-  res.json({ title: "API V1" });
-});
-
+router.get("/", getApiRoot);
 
 export default router;

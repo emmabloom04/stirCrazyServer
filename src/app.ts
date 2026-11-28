@@ -10,6 +10,8 @@ import cors from 'cors';
 import routes from './routes/index.mts';
 import EntityNotFoundError from './errors/EntityNotFoundError.mts';
 import {globalErrorHandler} from './middleware/error.middleware.mts';
+import { config } from './config/env.mts';
+import { getHealth } from './controllers/status.controller.mts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -28,7 +30,7 @@ app.use(helmet());
 
 
 // Development logging
-if (process.env.NODE_ENV === 'development') {
+if (config.nodeEnv === 'development') {
   app.use(morgan('dev'));
 }
 
@@ -41,16 +43,16 @@ const limiter = rateLimit({
 });
 app.use('/api', limiter);
 
-app.use(cors());
+app.use(cors({
+  origin: config.corsOrigins.length > 0 ? config.corsOrigins : '*',
+}));
 // --- 2. ROUTES ---
 // We use versioning (/v1) so we can update the API later without breaking old clients
 app.use('/api/v1/', routes);
 
 
 // Health Check (Used by Docker/AWS to check if app is alive)
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'success', message: 'Server is running' });
-});
+app.get('/health', getHealth);
 
 // --- 3. ERROR HANDLING ---
 
