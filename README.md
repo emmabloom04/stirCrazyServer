@@ -16,6 +16,8 @@ For a production-style local start, run `npm start`. Run `npm run build` to type
 
 - `GET /health` reports whether the server is running.
 - `GET /api/v1/` returns the API version response.
+- `GET /api/v1/recipes` returns all recipes.
+- `GET /api/v1/recipes/:id` returns a recipe by ID, or a 404 if it does not exist.
 
 ## Source layout
 
