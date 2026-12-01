@@ -47,4 +47,5 @@ export interface User {
    passwordHash: string;
    role: "user" | "admin";
    createdAt: Date;
+   favorites?: Favorite[];
 }
