@@ -1,33 +1,50 @@
-// favorite
-// _id
-// userId
-// recipeId
-// personalNote
-// savedAt (timestamp)
-// updatedAt (timestamp)
 
-// recipe
-// _id
-// name
-// picture
-// authorId
-// authorName
-// description
-// servings
-// prepTime
-// cookTime
-// totalTime (calculated)
-// ingredients (list)
-// instructions (list)
-// tags (list)
-// visability (public or private)
-// createdAt (timestamp)
-// updatedAt (timestamp)
+export interface Favorite {
+   _id: string;
+   userId: string;
+   recipeId: string;
+   personalNote?: string;
+   savedAt: Date;
+   updatedAt?: Date;
+}
 
-// user
-// _id
-// username
-// email
-// passwordHash
-// role
-// createdAt
+export interface Recipe {
+   _id: string;
+   name: string;
+   image?: string;
+   authorId?: string;
+   authorName?: string;
+   description?: string;
+   servings: number;
+   prepTimeMinutes: number;
+   cookTimeMinutes: number;
+   ingredients: Ingredient[];
+   instructions: Instruction[];
+   tags: Tag[];
+   visability: "public" | "private";
+   createdAt: Date;
+   updatedAt?: Date;
+}
+
+export interface Ingredient {
+   amount: string;
+   ingredient: string;
+}
+
+export interface Instruction {
+   instruction: string;
+}
+
+export interface Tag {
+   name: string;
+   tagType?: "cuisine" | "mealType" | "dietary" | "occasion" | "course" | "method";
+}
+
+export interface User {
+   _id: string;
+   username: string;
+   email: string;
+   passwordHash: string;
+   role: "user" | "admin";
+   createdAt: Date;
+}
