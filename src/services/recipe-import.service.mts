@@ -1,0 +1,267 @@
+import { randomUUID } from "node:crypto";
+import type { Recipe, Tag } from "../models/types.mts";
+
+export interface RecipeImportMetadata {
+   servings?: number;
+   prepTimeMinutes?: number;
+   cookTimeMinutes?: number;
+   id?: string;
+   authorId?: string;
+   authorName?: string;
+   visability?: Recipe["visability"];
+}
+
+interface ExternalRecipe {
+   title: string;
+   description?: string;
+   image?: string;
+   servings: number;
+   prepTimeMinutes: number;
+   cookTimeMinutes: number;
+   ingredients: string[];
+   directions: string[];
+   tags: Tag[];
+   authorName?: string;
+}
+
+const tagTypes = [
+   "cuisine",
+   "mealType",
+   "dietary",
+   "occasion",
+   "course",
+   "method",
+] as const;
+
+function isTagType(value: unknown): value is NonNullable<Tag["tagType"]> {
+   return tagTypes.some((tagType) => tagType === value);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function requireTextArray(
+   value: unknown,
+   field: string,
+   allowEmpty = false,
+): string[] {
+   if (
+      !Array.isArray(value) ||
+      (!allowEmpty && value.length === 0) ||
+      value.some((entry) => typeof entry !== "string" || entry.trim().length === 0)
+   ) {
+      const emptyArrayRequirement = allowEmpty ? "" : "non-empty ";
+      throw new TypeError(
+         `Recipe import "${field}" must be a ${emptyArrayRequirement}array of non-empty strings.`,
+      );
+   }
+
+   return value.map((entry: string) => entry.trim());
+}
+
+function parseIngredientList(value: unknown): string[] {
+   const ingredients =
+      typeof value === "string" ? value.split(",") : value;
+
+   return requireTextArray(ingredients, "ingredients");
+}
+
+function parseTags(value: unknown): Tag[] {
+   if (value === undefined) {
+      return [];
+   }
+   if (!Array.isArray(value)) {
+      throw new TypeError('Recipe import "tags" must be an array.');
+   }
+
+   return value.map((tag): Tag => {
+      if (typeof tag === "string" && tag.trim()) {
+         return { name: tag.trim() };
+      }
+      if (!isRecord(tag) || typeof tag.name !== "string" || !tag.name.trim()) {
+         throw new TypeError('Recipe import tags must have a non-empty "name".');
+      }
+      if (tag.tagType === undefined) {
+         return { name: tag.name.trim() };
+      }
+      if (!isTagType(tag.tagType)) {
+         throw new TypeError(`Recipe import tag "${tag.name}" has an invalid tagType.`);
+      }
+
+      return {
+         name: tag.name.trim(),
+         tagType: tag.tagType,
+      };
+   });
+}
+
+export function splitNumberedInstructions(value: string): string[] {
+   const text = value.trim();
+   if (!text) {
+      throw new TypeError("Recipe instructions must not be empty.");
+   }
+
+   const markers = Array.from(text.matchAll(/(?:^|\s)(\d+)[.)]\s+/g));
+   const firstMarker = markers[0];
+   if (!firstMarker || text.slice(0, firstMarker.index).trim()) {
+      return [text];
+   }
+
+   const firstNumber = Number(firstMarker[1]);
+   if (
+      markers.some(
+         (marker, index) => Number(marker[1]) !== firstNumber + index,
+      )
+   ) {
+      return [text];
+   }
+
+   return markers.map((marker, index) => {
+      const start = marker.index + marker[0].length;
+      const nextMarker = markers[index + 1];
+      const end = nextMarker?.index ?? text.length;
+      const instruction = text.slice(start, end).trim();
+
+      if (!instruction) {
+         throw new TypeError("Recipe instructions must not be empty.");
+      }
+
+      return instruction;
+   });
+}
+
+function parseInstructions(value: unknown): string[] {
+   const entries =
+      typeof value === "string"
+         ? [value]
+         : requireTextArray(value, "directions");
+
+   return entries.flatMap(splitNumberedInstructions);
+}
+
+function requireInteger(
+   value: unknown,
+   field: string,
+   minimum: number,
+): number {
+   if (
+      typeof value !== "number" ||
+      !Number.isSafeInteger(value) ||
+      value < minimum
+   ) {
+      throw new TypeError(
+         `Recipe import "${field}" must be a whole number of at least ${minimum}.`,
+      );
+   }
+
+   return value;
+}
+
+function parseExternalRecipe(
+   input: unknown,
+   metadata: RecipeImportMetadata,
+): ExternalRecipe {
+   if (!isRecord(input)) {
+      throw new TypeError("Recipe import must be a JSON object.");
+   }
+
+   const title = input.title ?? input.name;
+   const directions = input.directions ?? input.instructions;
+   if (typeof title !== "string" || title.trim().length === 0) {
+      throw new TypeError('Recipe import "title" or "name" must be non-empty.');
+   }
+   if (
+      input.description !== undefined &&
+      typeof input.description !== "string"
+   ) {
+      throw new TypeError('Recipe import "description" must be a string.');
+   }
+   if (input.image !== undefined && typeof input.image !== "string") {
+      throw new TypeError('Recipe import "image" must be a string when provided.');
+   }
+   if (
+      input.authorName !== undefined &&
+      typeof input.authorName !== "string"
+   ) {
+      throw new TypeError('Recipe import "authorName" must be a string.');
+   }
+
+   return {
+      title: title.trim(),
+      ...(typeof input.description === "string" && input.description.trim()
+         ? { description: input.description.trim() }
+         : {}),
+      ...(typeof input.image === "string" && input.image.trim()
+         ? { image: input.image.trim() }
+         : {}),
+      servings: requireInteger(
+         metadata.servings ?? input.servings,
+         "servings",
+         1,
+      ),
+      prepTimeMinutes: requireInteger(
+         metadata.prepTimeMinutes ?? input.prepTimeMinutes,
+         "prepTimeMinutes",
+         0,
+      ),
+      cookTimeMinutes: requireInteger(
+         metadata.cookTimeMinutes ?? input.cookTimeMinutes,
+         "cookTimeMinutes",
+         0,
+      ),
+      ingredients: parseIngredientList(input.ingredients),
+      directions: parseInstructions(directions),
+      tags: parseTags(input.tags),
+      ...(typeof input.authorName === "string" && input.authorName.trim()
+         ? { authorName: input.authorName.trim() }
+         : {}),
+   };
+}
+
+function validateMetadata(metadata: RecipeImportMetadata): void {
+   for (const [field, value] of Object.entries({
+      id: metadata.id,
+      authorId: metadata.authorId,
+      authorName: metadata.authorName,
+   })) {
+      if (value !== undefined && (typeof value !== "string" || !value.trim())) {
+         throw new TypeError(`Recipe import "${field}" must be non-empty when provided.`);
+      }
+   }
+
+   if (
+      metadata.visability !== undefined &&
+      metadata.visability !== "public" &&
+      metadata.visability !== "private"
+   ) {
+      throw new TypeError('Recipe import "visability" must be "public" or "private".');
+   }
+}
+
+export function formatImportedRecipe(
+   input: unknown,
+   metadata: RecipeImportMetadata = {},
+): Recipe {
+   const source = parseExternalRecipe(input, metadata);
+   validateMetadata(metadata);
+
+   return {
+      _id: metadata.id?.trim() ?? randomUUID(),
+      name: source.title,
+      ...(source.image ? { image: source.image } : {}),
+      ...(metadata.authorId ? { authorId: metadata.authorId.trim() } : {}),
+      ...((metadata.authorName ?? source.authorName)
+         ? { authorName: (metadata.authorName ?? source.authorName)?.trim() }
+         : {}),
+      ...(source.description ? { description: source.description } : {}),
+      servings: source.servings,
+      prepTimeMinutes: source.prepTimeMinutes,
+      cookTimeMinutes: source.cookTimeMinutes,
+      ingredients: source.ingredients,
+      instructions: source.directions,
+      tags: source.tags,
+      visability: metadata.visability ?? "private",
+      createdAt: new Date(),
+   };
+}

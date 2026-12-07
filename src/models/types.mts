@@ -18,21 +18,25 @@ export interface Recipe {
    servings: number;
    prepTimeMinutes: number;
    cookTimeMinutes: number;
-   ingredients: Ingredient[];
-   instructions: Instruction[];
+   ingredients: string[];
+   instructions: string[];
    tags: Tag[];
    visability: "public" | "private";
    createdAt: Date;
    updatedAt?: Date;
 }
 
-export interface Ingredient {
-   amount: string;
-   ingredient: string;
+export interface AuthenticatedUser {
+   userId: string;
+   username: string;
 }
 
-export interface Instruction {
-   instruction: string;
+export interface AuthSession {
+   _id: string;
+   userId: string;
+   tokenHash: string;
+   expiresAt: Date;
+   createdAt: Date;
 }
 
 export interface Tag {
