@@ -38,7 +38,7 @@ export const recipes =
          { name: 'dessert', tagType: 'course' },
          { name: 'cookies', tagType: 'mealType' }
       ],
-      visability: 'public'
+      visibility: 'public'
    },
    {
       name: 'Creamy White Chicken Chili',
@@ -101,7 +101,7 @@ export const recipes =
             tagType: 'method'
          }
       ],
-      visability: 'public'
+      visibility: 'public'
    },
    {
       name: 'Double Chocolate Crinkle Cookies',
@@ -149,7 +149,7 @@ export const recipes =
             tagType: 'course'
          }
       ],
-      visability: 'public'
+      visibility: 'public'
    },
    {
       name: 'All American Apple Pie',
@@ -198,31 +198,6 @@ export const recipes =
             tagType: 'cuisine'
          }
       ],
-      visability: 'public'
-   },
-   {
-      name: '',
-      image: '',
-      authorName: '',
-      description: '',
-      servings: 0,
-      prepTimeMinutes: 0,
-      cookTimeMinutes: 0,
-      ingredients:
-      [
-
-      ],
-      instructions:
-      [
-         
-      ],
-      tags:
-      [
-         {
-            name: '',
-            tagType: ''
-         }
-      ],
-      visability: 'public'
+      visibility: 'public'
    }
 ]

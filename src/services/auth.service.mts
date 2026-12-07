@@ -4,7 +4,7 @@ import { MongoServerError } from "mongodb";
 import CustomError from "../errors/CustomError.mts";
 import sessionModel from "../models/session.model.mts";
 import userModel from "../models/user.model.mts";
-import type { AuthenticatedUser, User } from "../models/types.mts";
+import type { AuthenticatedUser, PublicUser, User } from "../models/types.mts";
 
 const sessionLifetimeMilliseconds = 7 * 24 * 60 * 60 * 1000;
 
@@ -17,16 +17,10 @@ interface Registration extends Credentials {
    username: string;
 }
 
-interface PublicUser {
-   _id: string;
-   username: string;
-   email: string;
-}
-
 export interface AuthResponse {
    token: string;
    tokenType: "Bearer";
-   expiresAt: Date;
+   expiresAt: string;
    user: PublicUser;
 }
 
@@ -108,7 +102,7 @@ async function createAuthResponse(user: User): Promise<AuthResponse> {
    return {
       token,
       tokenType: "Bearer",
-      expiresAt,
+      expiresAt: expiresAt.toISOString(),
       user: toPublicUser(user),
    };
 }

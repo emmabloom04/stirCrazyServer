@@ -28,6 +28,26 @@ const initDb = async (): Promise<void> => {
   await client.connect();
   try {
     const db = client.db(config.mongoDatabase);
+    const recipesExists = await db
+      .listCollections({ name: 'recipes' }, { nameOnly: true })
+      .hasNext();
+    if (recipesExists) {
+      const recipes = db.collection('recipes');
+      const renamedRecipes = await recipes.updateMany(
+        { visability: { $exists: true }, visibility: { $exists: false } },
+        { $rename: { visability: 'visibility' } },
+      );
+      const cleanedRecipes = await recipes.updateMany(
+        { visability: { $exists: true }, visibility: { $exists: true } },
+        { $unset: { visability: '' } },
+      );
+      const migratedRecipeCount =
+        renamedRecipes.modifiedCount + cleanedRecipes.modifiedCount;
+      if (migratedRecipeCount > 0) {
+        console.log(`Migrated visibility field on ${migratedRecipeCount} recipe(s).`);
+      }
+    }
+
     await db.collection('users').createIndex({ email: 1 }, { unique: true });
     await db.collection('sessions').createIndex(
       { tokenHash: 1 },

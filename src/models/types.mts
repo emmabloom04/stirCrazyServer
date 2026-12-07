@@ -21,9 +21,15 @@ export interface Recipe {
    ingredients: Ingredient[];
    instructions: string[];
    tags: Tag[];
-   visability: "public" | "private";
+   visibility: "public" | "private";
    createdAt: Date;
    updatedAt?: Date;
+}
+
+export interface PublicUser {
+   _id: string;
+   username: string;
+   email: string;
 }
 
 export interface AuthenticatedUser {

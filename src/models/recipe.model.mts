@@ -5,8 +5,8 @@ import type { Collection, Filter } from "mongodb";
 async function getAllRecipes(userId?: string): Promise<Recipe[]> {
    const recipesCollection: Collection<Recipe> = mongodb.getDb().collection<Recipe>('recipes');
    const filter: Filter<Recipe> = userId
-      ? { $or: [{ visability: "public" }, { authorId: userId }] }
-      : { visability: "public" };
+      ? { $or: [{ visibility: "public" }, { authorId: userId }] }
+      : { visibility: "public" };
    const cursor = await recipesCollection.find(filter);
    const recipes = await cursor.toArray();
    
@@ -17,9 +17,9 @@ async function getRecipeById(id: string, userId?: string): Promise<Recipe | null
    const filter: Filter<Recipe> = userId
       ? {
            _id: id,
-           $or: [{ visability: "public" }, { authorId: userId }],
+           $or: [{ visibility: "public" }, { authorId: userId }],
         }
-      : { _id: id, visability: "public" };
+      : { _id: id, visibility: "public" };
    const recipe = await mongodb
       .getDb()
       .collection<Recipe>('recipes')
