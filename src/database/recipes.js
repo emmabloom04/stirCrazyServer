@@ -1,6 +1,46 @@
 export const recipes =
 [
    {
+      name: 'Chewy Chocolate Chip Cookies',
+      image: 'https://www.simplyrecipes.com/thmb/uru4f9x1KXQlLnNJMTmeF0gIfaE=/750x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/__opt__aboutcom__coeus__resources__content_migration__simply_recipes__uploads__2017__05__2017-06-13-ChocolateChipCookies-17-04094386d7514bdebe4a07a67f2849df.jpg',
+      authorName: 'Emma Christensen',
+      description: 'If you are a fan of chocolate chip cookies, you generally fall into one of two camps: thin and crispy, or thick and chewy. This particular recipe is for the latter—thick and chewy chocolate chip cookies is what I grew up with and it remains my favorite cookie to this day.',
+      servings: 42,
+      prepTimeMinutes: 35,
+      cookTimeMinutes: 12,
+      ingredients: [
+         '2 1/2 cups (350 g) all purpose flour',
+         '2 to 4 tablespoons nonfat milk powder',
+         '1 teaspoon salt',
+         '1 teaspoon baking soda',
+         '3/4 cup (150 g) granulated sugar',
+         '3/4 cup (161 g) dark brown sugar',
+         '1 cup (8 oz) unsalted butter, very soft',
+         '2 large eggs',
+         '1 teaspoon vanilla extract',
+         '12 oz bag(about 2 cups) semisweet chocolate chips'
+      ],
+      instructions: [
+         'In a medium mixing bowl, combine the flour, milk powder, salt, and bakind soda and whisk to mix. Set aside.',
+         'With an electric mixer or in a stand mixer with a beater attachment, beat together the granulated sugar, brown sugar, and softened butter on medium speed until combined, 30 to 60 seconds. Pick out any large pebbles of hard brown sugar that you see. Scrape down the sides of the bowl and the beaters.',
+         'Add the eggs and vanilla to the butter-sugar mixture and beat at medium speed until no clumps or streaks remain, 10 to 20 seconds. Scrape down the sides of the bowl and the beaters.',
+         'Add the flour mixture all at once. Beat on low speed just until no more dry streaks of flour are visible, 20 to 40 seconds. You may still see some flecks of milk powder - this is fine.',
+         'Add all of the chocolate chips and beat on low speed for just a few seconds until the chips are evenly incorporated.',
+         'Scrape down the sides of the bowl and the beater. Cover the bowl and refrigerate for at least 30 minutes or up to three dats. (Or freeze in individual scoops for up to 3 months.)',
+         'Heat the oven to 375 degrees F. Place a rack in the middle of the oven. Line two baking sheets with silicon baking mats or parchment. I usually bake my cookies one sheet at a time to help them bake evenly. If you prefer, or are crunched for time, bake two sheets at a time with one sheet in the upper third of the oven and the other in the lower third of the oven.',
+         'Use a medium cookie scoop (or a well-mounded tablespoon measure) to scoop the dough out onto one of the baking sheets. Space the cookies about 2 inches apart.',
+         'Bake the cookies for 10 to 12 minutes. While the first batch bakes, scoop the cookies for the next batch. The cookies are done when they look slightly puffed in the middle and are starting to turn toasty at the edges.',
+         'Cool the cookies on the baking sheet for about 5 minutes, or until the puffed middles collapse and the cookies have firmed a little. Transfer the cookies to a wire cooling rack to cool completely.',
+         'Continue baking cookies in batches until all the cookie dough has bee used.',
+         'Enjoy!'
+      ],
+      tags: [
+         { name: 'dessert', tagType: 'course' },
+         { name: 'cookies', tagType: 'mealType' }
+      ],
+      visability: 'public'
+   },
+   {
       name: 'Creamy White Chicken Chili',
       image: 'https://www.melskitchencafe.com/wp-content/uploads/2024/10/White-Chicken-Chili5.webp',
       authorName: 'Mel\'s Kitchen Cafe',

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Recipe, Tag } from "../models/types.mts";
+import type { Ingredient, Recipe, Tag } from "../models/types.mts";
 
 export interface RecipeImportMetadata {
    servings?: number;
@@ -18,11 +18,20 @@ interface ExternalRecipe {
    servings: number;
    prepTimeMinutes: number;
    cookTimeMinutes: number;
-   ingredients: string[];
+   ingredients: Ingredient[];
    directions: string[];
    tags: Tag[];
    authorName?: string;
 }
+
+const quantityPattern =
+   String.raw`(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?|\.\d+)`;
+const amountUnitPattern =
+   String.raw`(?:cups?|tablespoons?|tbsps?|teaspoons?|tsps?|ounces?|oz|pounds?|lbs?|grams?|g|kilograms?|kg|milliliters?|ml|liters?|l|pints?|quarts?|gallons?|pinches?|dashes?|cans?|eggs?|cloves?|slices?|packages?|pkgs?|sticks?|bunches?|heads?|large|medium|small|bags?|boxes|bottles?|jars?|pieces?|stalks?|sprigs?|leaves?|sheets?)`;
+const ingredientLinePattern = new RegExp(
+   `^(${quantityPattern}(?:\\s+(?:to|[-–])\\s*${quantityPattern})?(?:\\s+${amountUnitPattern})?(?:\\s*\\([^)]*\\))?(?:\\s*\\+\\s*${quantityPattern}\\s+${amountUnitPattern})?(?:\\s*\\([^)]*\\))?(?:\\s+${amountUnitPattern})?)\\s+(.+)$`,
+   "i",
+);
 
 const tagTypes = [
    "cuisine",
@@ -60,11 +69,51 @@ function requireTextArray(
    return value.map((entry: string) => entry.trim());
 }
 
-function parseIngredientList(value: unknown): string[] {
-   const ingredients =
-      typeof value === "string" ? value.split(",") : value;
+export function parseIngredientLine(value: unknown): Ingredient {
+   if (isRecord(value)) {
+      if (
+         typeof value.amount !== "string" ||
+         typeof value.ingredient !== "string" ||
+         !value.ingredient.trim()
+      ) {
+         throw new TypeError(
+            'Recipe ingredient objects require string "amount" and non-empty string "ingredient" fields.',
+         );
+      }
 
-   return requireTextArray(ingredients, "ingredients");
+      return {
+         amount: value.amount.trim(),
+         ingredient: value.ingredient.trim(),
+      };
+   }
+   if (typeof value !== "string" || !value.trim()) {
+      throw new TypeError("Each recipe ingredient must be a non-empty string or ingredient object.");
+   }
+
+   const line = value.trim();
+   const match = ingredientLinePattern.exec(line);
+   if (!match?.[1] || !match[2]) {
+      return { amount: "", ingredient: line };
+   }
+
+   return {
+      amount: match[1].trim(),
+      ingredient: match[2].trim(),
+   };
+}
+
+function parseIngredientList(value: unknown): Ingredient[] {
+   const ingredients = typeof value === "string" ? value.split(",") : value;
+   if (
+      !Array.isArray(ingredients) ||
+      ingredients.length === 0
+   ) {
+      throw new TypeError(
+         'Recipe import "ingredients" must be a non-empty array or comma-separated string.',
+      );
+   }
+
+   return ingredients.map(parseIngredientLine);
 }
 
 function parseTags(value: unknown): Tag[] {

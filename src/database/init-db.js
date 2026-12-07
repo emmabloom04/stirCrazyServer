@@ -28,6 +28,11 @@ function removeEmptyTags(source, recipeNumber) {
 
 async function seedRecipes() {
    const collection = mongodb.getDb().collection("recipes");
+   const legacyRecipe = await collection.deleteOne({ _id: "testrecipe" });
+   if (legacyRecipe.deletedCount > 0) {
+      console.log("Removed legacy testrecipe document.");
+   }
+
    let seededCount = 0;
 
    for (const [index, source] of recipes.entries()) {

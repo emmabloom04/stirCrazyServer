@@ -18,7 +18,7 @@ export interface Recipe {
    servings: number;
    prepTimeMinutes: number;
    cookTimeMinutes: number;
-   ingredients: string[];
+   ingredients: Ingredient[];
    instructions: string[];
    tags: Tag[];
    visability: "public" | "private";
@@ -42,6 +42,11 @@ export interface AuthSession {
 export interface Tag {
    name: string;
    tagType?: "cuisine" | "mealType" | "dietary" | "occasion" | "course" | "method";
+}
+
+export interface Ingredient {
+   amount: string;
+   ingredient: string;
 }
 
 export interface User {
