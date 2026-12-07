@@ -23,8 +23,8 @@ export function formatTimeInHoursAndMinutes(totalTimeMinutes: number): string {
    const hours = Math.floor(totalTimeMinutes / 60);
    const minutes = totalTimeMinutes % 60;
 
-   if (hours === 0) {
-      return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+   if (totalTimeMinutes <= 60) {
+      return `${totalTimeMinutes} ${totalTimeMinutes === 1 ? "minute" : "minutes"}`;
    }
 
    const hourText = `${hours} ${hours === 1 ? "hour" : "hours"}`;
