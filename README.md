@@ -16,8 +16,40 @@ For a production-style local start, run `npm start`. Run `npm run build` to type
 
 - `GET /health` reports whether the server is running.
 - `GET /api/v1/` returns the API version response.
-- `GET /api/v1/recipes` returns all recipes.
-- `GET /api/v1/recipes/:id` returns a recipe by ID, or a 404 if it does not exist.
+- `POST /api/v1/auth/register` creates an account and returns a bearer token.
+- `POST /api/v1/auth/login` authenticates an account and returns a bearer token.
+- `POST /api/v1/auth/logout` revokes the current bearer token.
+- `GET /api/v1/recipes` returns public recipes. Authenticated users also see their own private recipes.
+- `GET /api/v1/recipes/:id` returns an accessible recipe, or a 404 if it does not exist or is private to another user.
+- `POST /api/v1/recipes` creates a private recipe for the authenticated user. Recipe input is validated and normalized before saving.
+
+Send the token in an `Authorization: Bearer <token>` header for authenticated requests. Tokens expire after seven days. Registration requires `username`, `email`, and a password between 8 and 128 characters. Recipe creation requires `name`, `servings`, `prepTimeMinutes`, `cookTimeMinutes`, `ingredients`, and `instructions`; ingredient lines may be sent as an array or a comma-separated string. The backend parses each line into `{ "amount": "...", "ingredient": "..." }` (or an empty amount when no quantity is present), and numbered instructions have their prefixes removed. Responses include calculated `totalTimeMinutes` and formatted `totalTime`; these values are derived and are not stored.
+
+Example recipe body:
+
+```json
+{
+  "name": "Apple pie",
+  "servings": 8,
+  "prepTimeMinutes": 25,
+  "cookTimeMinutes": 45,
+  "ingredients": ["1 1/2 cups flour", "3 apples", "Fresh mint, for garnish"],
+  "instructions": ["1. Prepare the crust.", "2. Bake the pie."],
+  "tags": [{ "name": "dessert", "tagType": "course" }]
+}
+```
+
+The recipe response contains the normalized ingredient objects:
+
+```json
+"ingredients": [
+  { "amount": "1 1/2 cups", "ingredient": "flour" },
+  { "amount": "3", "ingredient": "apples" },
+  { "amount": "", "ingredient": "Fresh mint, for garnish" }
+]
+```
+
+Run `npm run init-db` to upsert recipes from `src/database/recipes.js`. Seeding does not drop existing collections or user data. Invalid seed entries are skipped with a warning.
 
 ## Source layout
 

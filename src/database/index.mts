@@ -26,7 +26,22 @@ const initDb = async (): Promise<void> => {
   });
 
   await client.connect();
-  _db = client;
+  try {
+    const db = client.db(config.mongoDatabase);
+    await db.collection('users').createIndex({ email: 1 }, { unique: true });
+    await db.collection('sessions').createIndex(
+      { tokenHash: 1 },
+      { unique: true },
+    );
+    await db.collection('sessions').createIndex(
+      { expiresAt: 1 },
+      { expireAfterSeconds: 0 },
+    );
+    _db = client;
+  } catch (error) {
+    await client.close();
+    throw error;
+  }
   console.log('Connected to MongoDB!');
 };
 

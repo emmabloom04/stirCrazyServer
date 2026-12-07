@@ -1,13 +1,37 @@
 import EntityNotFoundError from "../errors/EntityNotFoundError.mts";
+import CustomError from "../errors/CustomError.mts";
 import recipeModel from "../models/recipe.model.mts";
-import type { Recipe } from "../models/types.mts";
+import type { AuthenticatedUser, Recipe } from "../models/types.mts";
+import { calculateTotalTime, formatTimeInHoursAndMinutes } from "./recipe-time.service.mts";
+import { formatImportedRecipe } from "./recipe-import.service.mts";
 
-async function getAllRecipes(): Promise<Recipe[]> {
-   return recipeModel.getAllRecipes();
+export interface RecipeResponse extends Recipe {
+   totalTimeMinutes: number;
+   totalTime: string;
 }
 
-async function getRecipeById(id: string): Promise<Recipe> {
-   const recipe = await recipeModel.getRecipeById(id);
+function toRecipeResponse(recipe: Recipe): RecipeResponse {
+   const totalTimeMinutes = calculateTotalTime(
+      recipe.prepTimeMinutes,
+      recipe.cookTimeMinutes,
+   );
+   return {
+      ...recipe,
+      totalTimeMinutes,
+      totalTime: formatTimeInHoursAndMinutes(totalTimeMinutes),
+   };
+}
+
+async function getAllRecipes(userId?: string): Promise<RecipeResponse[]> {
+   const recipes = await recipeModel.getAllRecipes(userId);
+   return recipes.map(toRecipeResponse);
+}
+
+async function getRecipeById(
+   id: string,
+   userId?: string,
+): Promise<RecipeResponse> {
+   const recipe = await recipeModel.getRecipeById(id, userId);
 
    if (!recipe) {
       throw new EntityNotFoundError({
@@ -17,10 +41,39 @@ async function getRecipeById(id: string): Promise<Recipe> {
       });
    }
 
-   return recipe;
+   return toRecipeResponse(recipe);
+}
+
+async function createRecipe(
+   input: unknown,
+   author: AuthenticatedUser,
+): Promise<RecipeResponse> {
+   let recipe: Recipe;
+   let response: RecipeResponse;
+   try {
+      recipe = formatImportedRecipe(input, {
+         authorId: author.userId,
+         authorName: author.username,
+         visability: "private",
+      });
+      response = toRecipeResponse(recipe);
+   } catch (error) {
+      if (error instanceof TypeError || error instanceof RangeError) {
+         throw new CustomError({
+            message: error.message,
+            statusCode: 400,
+            code: "ERR_VALID",
+         });
+      }
+      throw error;
+   }
+
+   await recipeModel.createRecipe(recipe);
+   return response;
 }
 
 export default {
    getAllRecipes,
    getRecipeById,
+   createRecipe,
 };
