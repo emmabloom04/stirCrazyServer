@@ -13,6 +13,10 @@ On startup, legacy recipe documents using the misspelled `visability` field are 
 
 For a production-style local start, run `npm start`. Run `npm run build` to type-check the project.
 
+## Render deployment
+
+Use `npm ci && npm run build` as the build command and `npm start` as the start command. Set `MONGO_URI` and `MONGO_DATABASE` in the Render service's environment variables. The server connects to MongoDB on startup, but seeding the bundled recipes is a separate step: run `npm run init-db` from the Render Shell after deployment, or as a pre-deploy command. The seed command uses environment variables supplied by Render and also loads `.env` locally when present.
+
 ## Endpoints
 
 - `GET /health` reports whether the server is running.
