@@ -59,7 +59,10 @@ async function createRecipe(
       recipe = formatImportedRecipe(input, {
          authorId: author.userId,
          authorName: author.username,
-         visibility: "private",
+         visibility:
+            typeof input === "object" && input !== null && "visibility" in input && input.visibility === "public"
+               ? "public"
+               : "private",
       });
       response = toRecipeResponse(recipe);
    } catch (error) {
