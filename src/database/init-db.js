@@ -46,7 +46,7 @@ async function seedRecipes() {
          recipe = formatImportedRecipe(removeEmptyTags(source, index + 1), {
             id: createSeedId(source.name),
             authorName: source.authorName || undefined,
-            visability: source.visability === "public" ? "public" : "private",
+            visibility: source.visibility === "public" ? "public" : "private",
          });
       } catch (error) {
          const message =

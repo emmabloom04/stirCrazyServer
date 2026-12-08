@@ -5,7 +5,9 @@ import type { AuthenticatedUser, Recipe } from "../models/types.mts";
 import { calculateTotalTime, formatTimeInHoursAndMinutes } from "./recipe-time.service.mts";
 import { formatImportedRecipe } from "./recipe-import.service.mts";
 
-export interface RecipeResponse extends Recipe {
+export interface RecipeResponse extends Omit<Recipe, "createdAt" | "updatedAt"> {
+   createdAt: string;
+   updatedAt?: string;
    totalTimeMinutes: number;
    totalTime: string;
 }
@@ -15,8 +17,11 @@ function toRecipeResponse(recipe: Recipe): RecipeResponse {
       recipe.prepTimeMinutes,
       recipe.cookTimeMinutes,
    );
+   const { createdAt, updatedAt, ...recipeFields } = recipe;
    return {
-      ...recipe,
+      ...recipeFields,
+      createdAt: createdAt.toISOString(),
+      ...(updatedAt ? { updatedAt: updatedAt.toISOString() } : {}),
       totalTimeMinutes,
       totalTime: formatTimeInHoursAndMinutes(totalTimeMinutes),
    };
@@ -54,7 +59,7 @@ async function createRecipe(
       recipe = formatImportedRecipe(input, {
          authorId: author.userId,
          authorName: author.username,
-         visability: "private",
+         visibility: "private",
       });
       response = toRecipeResponse(recipe);
    } catch (error) {

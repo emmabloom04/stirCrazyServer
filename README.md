@@ -9,8 +9,13 @@ Express API server using Node.js, TypeScript, and MongoDB.
 3. Start the server with `npm run dev`.
 
 The server loads `.env` automatically. `PORT` defaults to `3000`, `NODE_ENV` defaults to `development`, and `CORS_ORIGINS` is an optional comma-separated allowlist. If no CORS origins are set, the API allows requests from any origin.
+On startup, legacy recipe documents using the misspelled `visability` field are migrated to `visibility`.
 
 For a production-style local start, run `npm start`. Run `npm run build` to type-check the project.
+
+## Render deployment
+
+Use `npm ci && npm run build` as the build command and `npm start` as the start command. Set `MONGO_URI` and `MONGO_DATABASE` in the Render service's environment variables. The server connects to MongoDB on startup, but seeding the bundled recipes is a separate step: run `npm run init-db` from the Render Shell after deployment, or as a pre-deploy command. The seed command uses environment variables supplied by Render and also loads `.env` locally when present.
 
 ## Endpoints
 

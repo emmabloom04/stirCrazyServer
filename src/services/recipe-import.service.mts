@@ -8,7 +8,7 @@ export interface RecipeImportMetadata {
    id?: string;
    authorId?: string;
    authorName?: string;
-   visability?: Recipe["visability"];
+   visibility?: Recipe["visibility"];
 }
 
 interface ExternalRecipe {
@@ -280,11 +280,11 @@ function validateMetadata(metadata: RecipeImportMetadata): void {
    }
 
    if (
-      metadata.visability !== undefined &&
-      metadata.visability !== "public" &&
-      metadata.visability !== "private"
+      metadata.visibility !== undefined &&
+      metadata.visibility !== "public" &&
+      metadata.visibility !== "private"
    ) {
-      throw new TypeError('Recipe import "visability" must be "public" or "private".');
+      throw new TypeError('Recipe import "visibility" must be "public" or "private".');
    }
 }
 
@@ -310,7 +310,7 @@ export function formatImportedRecipe(
       ingredients: source.ingredients,
       instructions: source.directions,
       tags: source.tags,
-      visability: metadata.visability ?? "private",
+      visibility: metadata.visibility ?? "private",
       createdAt: new Date(),
    };
 }
