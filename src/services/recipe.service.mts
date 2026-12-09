@@ -12,7 +12,7 @@ export interface RecipeResponse extends Omit<Recipe, "createdAt" | "updatedAt"> 
    totalTime: string;
 }
 
-function toRecipeResponse(recipe: Recipe): RecipeResponse {
+export function toRecipeResponse(recipe: Recipe): RecipeResponse {
    const totalTimeMinutes = calculateTotalTime(
       recipe.prepTimeMinutes,
       recipe.cookTimeMinutes,
