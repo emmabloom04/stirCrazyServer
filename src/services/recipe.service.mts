@@ -80,8 +80,61 @@ async function createRecipe(
    return response;
 }
 
+async function updateRecipe(
+   id: string,
+   input: unknown,
+   author: AuthenticatedUser,
+): Promise<RecipeResponse> {
+   const existing = await recipeModel.getRecipeById(id, author.userId);
+   if (!existing || existing.authorId !== author.userId) {
+      throw new EntityNotFoundError({
+         message: `Recipe with id "${id}" was not found.`,
+         statusCode: 404,
+         code: "ERR_NF",
+      });
+   }
+
+   let recipe: Recipe;
+   try {
+      recipe = {
+         ...formatImportedRecipe(input, {
+            id,
+            authorId: author.userId,
+            authorName: author.username,
+            visibility:
+               typeof input === "object" && input !== null && "visibility" in input && input.visibility === "public"
+                  ? "public"
+                  : "private",
+         }),
+         createdAt: existing.createdAt,
+         updatedAt: new Date(),
+      };
+   } catch (error) {
+      if (error instanceof TypeError || error instanceof RangeError) {
+         throw new CustomError({ message: error.message, statusCode: 400, code: "ERR_VALID" });
+      }
+      throw error;
+   }
+
+   await recipeModel.replaceRecipe(recipe);
+   return toRecipeResponse(recipe);
+}
+
+async function deleteRecipe(id: string, author: AuthenticatedUser): Promise<void> {
+   const deleted = await recipeModel.deleteRecipe(id, author.userId);
+   if (!deleted) {
+      throw new EntityNotFoundError({
+         message: `Recipe with id "${id}" was not found.`,
+         statusCode: 404,
+         code: "ERR_NF",
+      });
+   }
+}
+
 export default {
    getAllRecipes,
    getRecipeById,
    createRecipe,
+   updateRecipe,
+   deleteRecipe,
 };

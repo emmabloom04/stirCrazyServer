@@ -54,9 +54,26 @@ async function createRecipe(recipe: Recipe): Promise<void> {
   await mongodb.getDb().collection<Recipe>("recipes").insertOne(recipe);
 }
 
+async function replaceRecipe(recipe: Recipe): Promise<void> {
+  await mongodb
+    .getDb()
+    .collection<Recipe>("recipes")
+    .replaceOne({ _id: recipe._id, authorId: recipe.authorId }, recipe);
+}
+
+async function deleteRecipe(id: string, authorId: string): Promise<boolean> {
+  const result = await mongodb
+    .getDb()
+    .collection<Recipe>("recipes")
+    .deleteOne({ _id: id, authorId });
+  return result.deletedCount === 1;
+}
+
 export default {
   getAllRecipes,
   getRecipeById,
   getRecipesByIds,
   createRecipe,
+  replaceRecipe,
+  deleteRecipe,
 };
