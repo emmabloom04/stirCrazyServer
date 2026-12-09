@@ -41,4 +41,28 @@ router.post("/", requireAuthentication, async (req, res) => {
    res.status(201).location(`/api/v1/recipes/${recipe._id}`).json(recipe);
 });
 
+router.put("/:id", requireAuthentication, async (req, res) => {
+   const id = req.params.id;
+   if (typeof id !== "string") {
+      throw new CustomError({ message: "Recipe ID must be a single string.", statusCode: 400, code: "ERR_VALID" });
+   }
+   if (!req.authUser) {
+      throw new CustomError({ message: "A valid bearer token is required.", statusCode: 401, code: "ERR_AUTH" });
+   }
+   const recipe = await recipeService.updateRecipe(id, req.body, req.authUser);
+   res.status(200).json(recipe);
+});
+
+router.delete("/:id", requireAuthentication, async (req, res) => {
+   const id = req.params.id;
+   if (typeof id !== "string") {
+      throw new CustomError({ message: "Recipe ID must be a single string.", statusCode: 400, code: "ERR_VALID" });
+   }
+   if (!req.authUser) {
+      throw new CustomError({ message: "A valid bearer token is required.", statusCode: 401, code: "ERR_AUTH" });
+   }
+   await recipeService.deleteRecipe(id, req.authUser);
+   res.status(204).end();
+});
+
 export default router;
