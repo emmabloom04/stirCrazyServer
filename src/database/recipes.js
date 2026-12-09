@@ -146,7 +146,7 @@ export const recipes =
          },
          {
             name: 'cookies',
-            tagType: 'course'
+            tagType: 'mealType'
          }
       ],
       visibility: 'public'
@@ -191,7 +191,7 @@ export const recipes =
          },
          {
             name: 'pie',
-            tagType: 'course'
+            tagType: 'mealType'
          },
          {
             name: 'american',
