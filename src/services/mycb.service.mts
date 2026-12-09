@@ -1,5 +1,8 @@
 import userModel from "../models/user.model.mts";
 import recipeModel from "../models/recipe.model.mts";
+import { randomUUID } from "crypto";
+import EntityNotFoundError from "../errors/EntityNotFoundError.mts";
+import { type Favorite } from "../models/types.mts";
 import { type RecipeResponse, toRecipeResponse } from "./recipe.service.mts";
 
 async function getFavoriteRecipes(userId: string): Promise<RecipeResponse[]> {
@@ -16,4 +19,34 @@ async function getFavoriteRecipes(userId: string): Promise<RecipeResponse[]> {
 
   return favoriteRecipes.map(toRecipeResponse);
 }
-export default { getFavoriteRecipes };
+
+async function addFavoriteRecipe(
+  userId: string,
+  recipeId: string,
+  personalNote?: string,
+) {
+  const recipe = await recipeModel.getRecipeById(recipeId, userId);
+  if (!recipe) {
+    throw new EntityNotFoundError({
+      message: `Recipe with id "${recipeId}" was not found.`,
+      statusCode: 404,
+      code: "ERR_NF",
+    });
+  }
+
+  const favorite: Favorite = {
+    _id: randomUUID(),
+    userId,
+    recipeId,
+    personalNote,
+    savedAt: new Date(),
+  };
+
+  const added = await userModel.addFavorite(userId, favorite);
+  return { added, favorite };
+}
+
+export default {
+  getFavoriteRecipes,
+  addFavoriteRecipe,
+};
