@@ -49,4 +49,27 @@ router.post("/:recipeId", requireAuthentication, async (req, res) => {
     .status(added ? 201 : 200)
     .json(added ? favorite : { message: "Already in cookbook." });
 });
+
+router.delete("/:recipeId", requireAuthentication, async (req, res) => {
+  if (!req.authUser) {
+    throw new CustomError({
+      message: "A valid bearer token is required.",
+      statusCode: 401,
+      code: "ERR_AUTH",
+    });
+  }
+
+  const recipeId = req.params.recipeId;
+  if (typeof recipeId !== "string") {
+    throw new CustomError({
+      message: "Invalid recipe ID.",
+      statusCode: 400,
+      code: "ERR_VALID",
+    });
+  }
+
+  await mycbService.removeFavoriteRecipe(req.authUser.userId, recipeId);
+
+  res.status(204).end();
+});
 export default router;

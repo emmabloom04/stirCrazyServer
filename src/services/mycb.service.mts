@@ -46,7 +46,15 @@ async function addFavoriteRecipe(
   return { added, favorite };
 }
 
+async function removeFavoriteRecipe(
+  userId: string,
+  recipeId: string,
+): Promise<boolean> {
+  return userModel.removeFavorite(userId, recipeId);
+}
+
 export default {
   getFavoriteRecipes,
   addFavoriteRecipe,
+  removeFavoriteRecipe,
 };
