@@ -18,7 +18,7 @@ export const recipes =
          '1 cup (8 oz) unsalted butter, very soft',
          '2 large eggs',
          '1 teaspoon vanilla extract',
-         '12 oz bag(about 2 cups) semisweet chocolate chips'
+         '12 oz bag (about 2 cups) semisweet chocolate chips'
       ],
       instructions: [
          'In a medium mixing bowl, combine the flour, milk powder, salt, and bakind soda and whisk to mix. Set aside.',
@@ -31,7 +31,7 @@ export const recipes =
          'Use a medium cookie scoop (or a well-mounded tablespoon measure) to scoop the dough out onto one of the baking sheets. Space the cookies about 2 inches apart.',
          'Bake the cookies for 10 to 12 minutes. While the first batch bakes, scoop the cookies for the next batch. The cookies are done when they look slightly puffed in the middle and are starting to turn toasty at the edges.',
          'Cool the cookies on the baking sheet for about 5 minutes, or until the puffed middles collapse and the cookies have firmed a little. Transfer the cookies to a wire cooling rack to cool completely.',
-         'Continue baking cookies in batches until all the cookie dough has bee used.',
+         'Continue baking cookies in batches until all the cookie dough has been used.',
          'Enjoy!'
       ],
       tags: [
