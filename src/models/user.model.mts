@@ -31,9 +31,21 @@ async function addFavorite(
   return result.modifiedCount === 1;
 }
 
+async function removeFavorite(
+  userId: string,
+  recipeId: string,
+): Promise<boolean> {
+  const result = await mongodb
+    .getDb()
+    .collection<User>("users")
+    .updateOne({ _id: userId }, { $pull: { favorites: { recipeId } } });
+  return result.modifiedCount === 1;
+}
+
 export default {
   getUserByEmail,
   getUserById,
   createUser,
   addFavorite,
+  removeFavorite,
 };
